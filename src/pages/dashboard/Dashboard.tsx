@@ -48,6 +48,13 @@ const reduceDecorators = (
     (WrappedComponent: React.ComponentType<any>) => WrappedComponent
   );
 
+const getRelativeRoutePath = (path: string): string =>
+  path === ENV.ROUTES.OVERVIEW
+    ? ''
+    : path.startsWith(`${ENV.ROUTES.OVERVIEW}/`)
+    ? path.slice(ENV.ROUTES.OVERVIEW.length + 1)
+    : path;
+
 export const buildRoutes = (
   party: Party,
   products: Array<Product>,
@@ -55,9 +62,19 @@ export const buildRoutes = (
   productsMap: ProductsMap,
   decorators: DashboardDecoratorsType,
   rs: RoutesObject
-) : Array<React.ReactElement> =>
+): Array<React.ReactElement> =>
   Object.values(rs).flatMap((route, i) => {
     const { path, exact, component: Component, subRoutes } = route;
+    const relativePath = getRelativeRoutePath(path);
+    const routeProps =
+      path === ENV.ROUTES.OVERVIEW
+        ? { index: true as const }
+        : {
+            path:
+              exact === false && !relativePath.includes('*')
+                ? `${relativePath.replace(/\/$/, '')}/*`
+                : relativePath,
+          };
     const decoratorResult = Component ? reduceDecorators(decorators, route) : undefined;
     const WrappedComponent = Component && decoratorResult ? decoratorResult(Component) : undefined;
     return [
@@ -65,7 +82,7 @@ export const buildRoutes = (
         ? [
             <Route
               key={`${path}-${i}`}
-              path={exact === false && !path.includes('*') ? `${path.replace(/\/$/, '')}/*` : path}
+              {...routeProps}
               element={
                 <WrappedComponent
                   party={party}
@@ -166,34 +183,34 @@ const Dashboard = () => {
       >
         <Routes>
           <Route
-            path={`${ENV.ROUTES.USERS}/*`}
+            path={`${getRelativeRoutePath(ENV.ROUTES.USERS)}/*`}
             element={
               <RemoteRoutingUsers
-              party={party}
-              products={products}
-              activeProducts={activeProducts}
-              productsMap={productsMap}
-              history={dashboardHistory}
-              store={store}
-              theme={theme}
-              i18n={i18n}
-              decorators={decorators}
+                party={party}
+                products={products}
+                activeProducts={activeProducts}
+                productsMap={productsMap}
+                history={dashboardHistory}
+                store={store}
+                theme={theme}
+                i18n={i18n}
+                decorators={decorators}
               />
             }
           />
           <Route
-            path={`${ENV.ROUTES.GROUPS}/*`}
+            path={`${getRelativeRoutePath(ENV.ROUTES.GROUPS)}/*`}
             element={
               <RemoteRoutingGroups
-              party={party}
-              products={products}
-              activeProducts={activeProducts}
-              productsMap={productsMap}
-              history={dashboardHistory}
-              store={store}
-              theme={theme}
-              i18n={i18n}
-              decorators={decorators}
+                party={party}
+                products={products}
+                activeProducts={activeProducts}
+                productsMap={productsMap}
+                history={dashboardHistory}
+                store={store}
+                theme={theme}
+                i18n={i18n}
+                decorators={decorators}
               />
             }
           />
