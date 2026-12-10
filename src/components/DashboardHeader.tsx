@@ -8,7 +8,7 @@ import { pnpgRoleLabels } from '@pagopa/selfcare-common-frontend/lib/utils/const
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import withParties, { WithPartiesProps } from '../decorators/withParties';
 import { useTokenExchange } from '../hooks/useTokenExchange';
 import { Party } from '../model/Party';
@@ -26,7 +26,7 @@ type Props = WithPartiesProps & {
 const DashboardHeader = ({ onExit, loggedUser, parties }: Props) => {
   const { invokeProductBo } = useTokenExchange();
   const { t } = useTranslation();
-  const history = useHistory();
+  const history = useNavigate();
 
   const party = useAppSelector(partiesSelectors.selectPartySelected);
   const products = useAppSelector(partiesSelectors.selectPartySelectedProducts);
@@ -115,11 +115,9 @@ const DashboardHeader = ({ onExit, loggedUser, parties }: Props) => {
             party_id: selectedParty.id,
           });
           onExit(() =>
-            history.push(
-              resolvePathVariables(ROUTES.PARTY_DASHBOARD.path, {
+            history(resolvePathVariables(ROUTES.PARTY_DASHBOARD.path, {
                 partyId: selectedParty.id,
-              })
-            )
+              }))
           );
         }}
         maxCharactersNumberMultiLineItem={25}

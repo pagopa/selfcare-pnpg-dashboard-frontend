@@ -4,18 +4,24 @@ import {
   UnloadEventHandler,
   UserNotifyHandle,
 } from '@pagopa/selfcare-common-frontend/lib';
-import { Redirect, Route, Switch } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router';
 import withLogin from '@pagopa/selfcare-common-frontend/lib/decorators/withLogin';
 import Layout from './components/Layout/Layout';
 import routes, { RoutesObject } from './routes';
 
-const buildRoutes = (rs: RoutesObject) =>
-  Object.values(rs).map(({ path, exact, component: Component, subRoutes }, i) => (
-    <Route path={path} exact={exact} key={i}>
-      {Component && <Component />}
-      {subRoutes && <Switch>{buildRoutes(subRoutes)}</Switch>}
-    </Route>
-  ));
+const buildRoutes = (rs: RoutesObject): Array<React.ReactElement> =>
+  Object.values(rs).flatMap(({ path, exact, component: Component, subRoutes }, i) => [
+    ...(Component
+      ? [
+          <Route
+            key={`${path}-${i}`}
+            path={exact === false && !path.includes('*') ? `${path.replace(/\/$/, '')}/*` : path}
+            element={<Component />}
+          />,
+        ]
+      : []),
+    ...(subRoutes ? buildRoutes(subRoutes) : []),
+  ]);
 
 const App = () => (
   <ErrorBoundary>
@@ -24,13 +30,10 @@ const App = () => (
       <UserNotifyHandle />
       <UnloadEventHandler />
 
-      <Switch>
+      <Routes>
         {buildRoutes(routes)}
-
-        <Route path="*">
-          <Redirect to={routes.PARTY_SELECTION.path} />
-        </Route>
-      </Switch>
+        <Route path="*" element={<Navigate to={routes.PARTY_SELECTION.path} replace />} />
+      </Routes>
     </Layout>
   </ErrorBoundary>
 );
