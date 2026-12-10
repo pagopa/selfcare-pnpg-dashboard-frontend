@@ -47,6 +47,7 @@ CI (`.github/workflows/code_review.yaml`) runs build, lint, Danger and `test:cov
 - `vitest.config.ts` replaces every `selfcare*/...` federated import with an empty stub via the `moduleFederationStubPlugin`; remote modules are never loaded in tests. `restoreMocks`/`clearMocks` are on and tests only match `src/**/__tests__/**/*.test.{ts,tsx}`.
 - Tests live in `__tests__` folders next to the code.
 - The overview is an index route inside the dashboard shell; child paths are derived from `ENV.ROUTES` relative to `ENV.ROUTES.OVERVIEW`. Keep the fallback wildcard separate so it redirects unknown paths without shadowing remote pages.
+- Pass the Redux store to `HistoryRouter` at startup to bridge history blocking to the common-frontend unload-confirmation modal; a plain router does not enable its data-router navigation blocker.
 
 ## Conventions
 
