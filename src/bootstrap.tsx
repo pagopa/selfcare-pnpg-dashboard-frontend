@@ -5,7 +5,8 @@ import { CONFIG } from '@pagopa/selfcare-common-frontend/lib/config/env';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { Provider } from 'react-redux';
-import { BrowserRouter } from 'react-router-dom';
+import HistoryRouter from './utils/HistoryRouter';
+import { history } from './utils/history';
 import App from './App';
 import './consentAndAnalyticsConfiguration.ts';
 import './index.css';
@@ -29,12 +30,12 @@ const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 root.render(
   <React.StrictMode>
     <Provider store={store}>
-      <BrowserRouter>
+      <HistoryRouter history={history} store={store}>
         <ThemeProvider theme={theme}>
           <CssBaseline />
           <App />
         </ThemeProvider>
-      </BrowserRouter>
+      </HistoryRouter>
     </Provider>
   </React.StrictMode>
 );

@@ -3,7 +3,7 @@ import { trackEvent } from '@pagopa/selfcare-common-frontend/lib/services/analyt
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import React, { useEffect } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import PartySelectionSearch from '../../../components/partySelectionSearch/PartySelectionSearch';
 import { BaseParty } from '../../../model/Party';
 import { useAppDispatch } from '../../../redux/hooks';
@@ -23,7 +23,7 @@ export default function PartySelection({ parties }: Readonly<Props>) {
     parties.length === 1 ? parties[0] : null
   );
   const [disableBtn, setDisableBtn] = React.useState(true);
-  const history = useHistory();
+  const history = useNavigate();
   const dispatch = useAppDispatch();
 
   useEffect(() => {
@@ -118,11 +118,9 @@ export default function PartySelection({ parties }: Readonly<Props>) {
             disabled={disableBtn}
             onClick={() => {
               trackEvent('DASHBOARD_BUSINESS_SELECTION', { party_id: selectedParty?.partyId });
-              history.push(
-                resolvePathVariables(ROUTES.PARTY_DASHBOARD.path, {
+              void history(resolvePathVariables(ROUTES.PARTY_DASHBOARD.path, {
                   partyId: selectedParty?.partyId ?? '',
-                })
-              );
+                }));
             }}
             sx={{ width: '100%', maxWidth: '480px' }}
           >

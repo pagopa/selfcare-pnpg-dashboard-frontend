@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import { useSelectedParty } from '../hooks/useSelectedParty';
 
 type DashboardUrlParams = {
@@ -16,6 +16,9 @@ export default function withSelectedParty(
     const { partyId } = useParams<DashboardUrlParams>();
 
     const doFetch = (): void => {
+      if (!partyId) {
+        throw new Error('Using withSelectedParty under a path without partyId');
+      }
       fetchSelectedParty(partyId).catch((reason) => reason);
     };
 

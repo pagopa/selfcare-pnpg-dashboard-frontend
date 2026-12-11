@@ -7,7 +7,7 @@ import { useUnloadEventOnExit } from '@pagopa/selfcare-common-frontend/lib/hooks
 import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Party } from '../../../../model/Party';
 import { DASHBOARD_ROUTES } from '../../../../routes';
 import { ENV } from '../../../../utils/env';
@@ -20,7 +20,7 @@ type Props = {
 
 export default function DashboardSideMenu({ party, setDrawerOpen }: Props) {
   const { t } = useTranslation();
-  const history = useHistory();
+  const history = useNavigate();
   const onExit = useUnloadEventOnExit();
   const { getAllProductsWithPermission } = usePermissions();
 
@@ -53,7 +53,7 @@ export default function DashboardSideMenu({ party, setDrawerOpen }: Props) {
             title={t('overview.sideMenu.institutionManagement.overview.title')}
             handleClick={() =>
               onExit(() => {
-                history.push(party.partyId ? overviewPath : overviewRoute);
+                void history(party.partyId ? overviewPath : overviewRoute);
                 setDrawerOpen(false);
               })
             }
@@ -64,7 +64,7 @@ export default function DashboardSideMenu({ party, setDrawerOpen }: Props) {
             <DashboardSidenavItem
               title={t('overview.sideMenu.institutionManagement.referents.title')}
               handleClick={() => {
-                onExit(() => history.push(party.partyId ? usersPath : usersRoute));
+                onExit(() => history(party.partyId ? usersPath : usersRoute));
                 setDrawerOpen(false);
               }}
               isSelected={isRoleSelected}
@@ -75,7 +75,7 @@ export default function DashboardSideMenu({ party, setDrawerOpen }: Props) {
             <DashboardSidenavItem
               title={t('overview.sideMenu.institutionManagement.groups.title')}
               handleClick={() => {
-                onExit(() => history.push(party.partyId ? groupsPath : groupsRoute));
+                onExit(() => history(party.partyId ? groupsPath : groupsRoute));
                 setDrawerOpen(false);
               }}
               isSelected={isGroupSelected}

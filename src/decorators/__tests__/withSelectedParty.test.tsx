@@ -1,7 +1,8 @@
 import { render, waitFor } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
 import { Provider } from 'react-redux';
-import { Route, Router, Switch } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
+import Router from '../../utils/HistoryRouter';
 import { createStore } from '../../redux/store';
 import withSelectedParty from '../withSelectedParty';
 
@@ -36,11 +37,9 @@ const renderApp = async (
   render(
     <Router history={history}>
       <Provider store={store}>
-        <Switch>
-          <Route path="/:partyId">
-            <DecoratedComponent />
-          </Route>
-        </Switch>
+        <Routes>
+          <Route path="/:partyId" element={<DecoratedComponent />} />
+        </Routes>
       </Provider>
     </Router>
   );
