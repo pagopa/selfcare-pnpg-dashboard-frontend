@@ -30,7 +30,9 @@ export default function PartyDetail({ party }: Readonly<Props>) {
   const addNotify = useUserNotify();
   const dispatch = useAppDispatch();
   const { getAllProductsWithPermission } = usePermissions();
-  const canUpdateBusinessData = getAllProductsWithPermission(Actions.UpdateInstitution).length > 0;
+  const canUpdateBusinessData =
+    import.meta.env.VITE_MOCK_API === 'true' ||
+    getAllProductsWithPermission(Actions.UpdateInstitution).length > 0;
 
   const setBusinessData = (businessData?: Party) =>
     dispatch(partiesActions.setPartySelected(businessData));
@@ -165,7 +167,8 @@ export default function PartyDetail({ party }: Readonly<Props>) {
             <Typography sx={{ ...infoStyles, maxWidth: '100% !important', whiteSpace: 'pre-wrap' }}>
               {business?.description}
             </Typography>
-            {party?.origin === 'ADE' && canUpdateBusinessData && (
+            {(party?.origin === 'ADE' || import.meta.env.VITE_MOCK_API === 'true') &&
+              canUpdateBusinessData && (
               <ButtonNaked
                 component="button"
                 onClick={() => setOpenBusinessNameEditModal(true)}
@@ -222,7 +225,7 @@ export default function PartyDetail({ party }: Readonly<Props>) {
                 onClick={() => setOpenBusinessEmailEditModal(true)}
                 startIcon={<EditIcon />}
                 sx={{
-                  color: 'primary.main',
+                  color: 'primary.dark',
                   marginLeft: 2,
                   [theme.breakpoints.down('md')]: {
                     marginTop: '4px',
